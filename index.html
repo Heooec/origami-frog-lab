@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개구리 종이접기 &amp; 점프 물리 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="paper-bg" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-badge" aria-hidden="true">🐸</div>
+      <div>
+        <h1>개구리 종이접기 &amp; 점프 물리 실험실</h1>
+        <p class="subtitle">탄성 에너지와 포물선 운동을 종이 개구리로 직접 탐구해 보세요</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-sound-toggle" class="btn btn-ghost" type="button" aria-pressed="true" title="효과음 켜기/끄기">
+        <span class="sound-icon">🔊</span> 효과음 켜짐
+      </button>
+      <button id="btn-video-modal" class="btn btn-outline" type="button">
+        ▶ 원본 영상 보기
+      </button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="실험 모드 선택">
+    <button class="tab-btn active" data-tab="physics" type="button">
+      <span class="tab-icon">🚀</span>
+      <span>점프 물리 실험실</span>
+    </button>
+    <button class="tab-btn" data-tab="folding" type="button">
+      <span class="tab-icon">📄</span>
+      <span>종이접기 시뮬레이터</span>
+    </button>
+    <button class="tab-btn" data-tab="guide" type="button">
+      <span class="tab-icon">🔬</span>
+      <span>탐구 원리 &amp; 미션</span>
+    </button>
+  </nav>
+
+  <main class="main-container">
+    <!-- ==================== TAB 1: 점프 물리 실험실 ==================== -->
+    <section id="tab-physics" class="tab-panel active">
+      <div class="physics-layout">
+        <!-- 왼쪽: 실험 변인 설정 패널 -->
+        <aside class="control-panel card">
+          <div class="panel-header">
+            <h2>🧪 실험 변인 설정</h2>
+            <button id="btn-reset-vars" class="btn-text" type="button">기본값</button>
+          </div>
+
+          <div class="control-group">
+            <label for="select-material">1. 종이 재질 (탄성 &amp; 무게)</label>
+            <select id="select-material">
+              <option value="origami" selected>일반 색종이 (가벼움 · 보통 탄성)</option>
+              <option value="construction">도화지 (무거움 · 강한 탄성)</option>
+              <option value="copy">A4 복사용지 (매우 가벼움 · 약한 탄성)</option>
+              <option value="hanji">한지 (초경량 · 부드러운 탄성)</option>
+              <option value="cardstock">두꺼운 카드지 (매우 무거움 · 초강력 탄성)</option>
+            </select>
+            <div class="material-stats" id="material-stats">
+              <span>질량: <strong>1.8 g</strong></span>
+              <span>탄성계수: <strong>보통</strong></span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>2. 종이 크기 (변의 길이)</label>
+            <div class="segmented-control" id="size-selector" role="group" aria-label="종이 크기">
+              <button type="button" class="seg-btn" data-size="7.5">7.5 cm<small>미니</small></button>
+              <button type="button" class="seg-btn active" data-size="15">15 cm<small>표준</small></button>
+              <button type="button" class="seg-btn" data-size="21">21 cm<small>대형</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="range-force">3. 누르는 힘 (탄성 압축)</label>
+              <span class="value-pill" id="val-force">65 %</span>
+            </div>
+            <input id="range-force" type="range" min="15" max="100" value="65" step="1" />
+            <div class="range-hints">
+              <span>살짝</span>
+              <span>적당히</span>
+              <span>최대 압축</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="range-position">4. 손가락으로 누르는 위치</label>
+              <span class="value-pill" id="val-position">뒷부분 (30%)</span>
+            </div>
+            <input id="range-position" type="range" min="10" max="80" value="30" step="5" />
+            <div class="range-hints">
+              <span>꼬리 끝 (멀리/낮게)</span>
+              <span>중앙 (높이/회전)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>5. 계단 접기(스프링) 짱짱함</label>
+            <div class="segmented-control" id="spring-selector" role="group" aria-label="스프링 탄성">
+              <button type="button" class="seg-btn" data-spring="0.75">헐겁게</button>
+              <button type="button" class="seg-btn active" data-spring="1.0">보통</button>
+              <button type="button" class="seg-btn" data-spring="1.3">짱짱하게</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>개구리 색상</label>
+            <div class="color-swatches" id="physics-colors">
+              <button type="button" class="swatch active" data-color="#38a169" style="--c:#38a169" title="청개구리 초록"></button>
+              <button type="button" class="swatch" data-color="#84cc16" style="--c:#84cc16" title="연두"></button>
+              <button type="button" class="swatch" data-color="#0ea5e9" style="--c:#0ea5e9" title="하늘 개구리"></button>
+              <button type="button" class="swatch" data-color="#f59e0b" style="--c:#f59e0b" title="황금 개구리"></button>
+              <button type="button" class="swatch" data-color="#ec4899" style="--c:#ec4899" title="벚꽃 핑크"></button>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btn-jump" class="btn btn-primary btn-lg" type="button">
+              🐸 점프 실행!
+            </button>
+            <button id="btn-reset-pos" class="btn btn-secondary" type="button" title="개구리를 출발선으로 되돌리기">
+              ↺ 초기화
+            </button>
+          </div>
+          <p class="tip-text">💡 캔버스 위의 개구리를 <strong>직접 길게 눌렀다 떼어도</strong> 점프합니다!</p>
+        </aside>
+
+        <!-- 오른쪽: 시뮬레이션 캔버스 + 결과 계기판 + 기록 표 -->
+        <div class="stage-column">
+          <div class="canvas-card card">
+            <div class="stage-topbar">
+              <div class="stage-badges">
+                <span class="badge badge-live">실시간 물리 시뮬레이션</span>
+                <span class="badge" id="badge-gravity">중력 g = 9.81 m/s²</span>
+              </div>
+              <div class="stage-toggles">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="chk-trail" checked />
+                  궤적 표시
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="chk-vectors" checked />
+                  힘/속도 벡터
+                </label>
+              </div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="physics-canvas" width="900" height="420"></canvas>
+              <div id="press-indicator" class="press-indicator hidden">
+                누르는 중... <span id="press-pct">0%</span>
+              </div>
+            </div>
+
+            <!-- 실시간 측정 계기판 -->
+            <div class="telemetry-grid">
+              <div class="metric-card">
+                <span class="metric-label">점프 비거리</span>
+                <strong class="metric-value" id="metric-distance">0.0 <small>cm</small></strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">최고 높이</span>
+                <strong class="metric-value" id="metric-height">0.0 <small>cm</small></strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">체공 시간</span>
+                <strong class="metric-value" id="metric-time">0.00 <small>초</small></strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">공중 회전</span>
+                <strong class="metric-value" id="metric-flips">0 <small>회전</small></strong>
+              </div>
+              <div class="metric-card metric-status">
+                <span class="metric-label">착지 판정</span>
+                <strong class="metric-value" id="metric-landing">대기 중</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 실험 기록 및 비교 그래프 -->
+          <div class="card log-card">
+            <div class="panel-header">
+              <h2>📊 실험 데이터 기록장 (<span id="trial-count">0</span>회)</h2>
+              <div class="log-actions">
+                <span class="best-badge" id="best-record">최고 기록: -</span>
+                <button id="btn-export-csv" class="btn btn-sm btn-outline" type="button">CSV 저장</button>
+                <button id="btn-clear-log" class="btn btn-sm btn-ghost" type="button">기록 비우기</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>종이 재질</th>
+                    <th>크기</th>
+                    <th>힘</th>
+                    <th>누른 위치</th>
+                    <th>비거리</th>
+                    <th>최고 높이</th>
+                    <th>공중제비</th>
+                    <th>착지</th>
+                  </tr>
+                </thead>
+                <tbody id="log-tbody">
+                  <tr class="empty-row">
+                    <td colspan="9">아직 실험 기록이 없습니다. <strong>점프 실행!</strong> 버튼을 눌러 첫 데이터를 측정해 보세요.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 종이접기 시뮬레이터 ==================== -->
+    <section id="tab-folding" class="tab-panel">
+      <div class="folding-layout">
+        <div class="card folding-stage-card">
+          <div class="panel-header">
+            <h2>📄 단계별 점프 개구리 접기</h2>
+            <div class="folding-color-bar">
+              <span>색종이 앞면:</span>
+              <div class="color-swatches" id="fold-colors">
+                <button type="button" class="swatch active" data-front="#38a169" data-back="#dcfce7" style="--c:#38a169" title="초록"></button>
+                <button type="button" class="swatch" data-front="#84cc16" data-back="#fef9c3" style="--c:#84cc16" title="연두"></button>
+                <button type="button" class="swatch" data-front="#0ea5e9" data-back="#e0f2fe" style="--c:#0ea5e9" title="하늘"></button>
+                <button type="button" class="swatch" data-front="#f59e0b" data-back="#fef3c7" style="--c:#f59e0b" title="노랑"></button>
+                <button type="button" class="swatch" data-front="#ec4899" data-back="#fce7f3" style="--c:#ec4899" title="분홍"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fold-canvas-wrap">
+            <canvas id="folding-canvas" width="640" height="440"></canvas>
+            <div class="fold-step-badge" id="fold-step-badge">1 / 9 단계</div>
+          </div>
+
+          <div class="fold-controls">
+            <button id="btn-fold-prev" class="btn btn-secondary" type="button">◀ 이전 단계</button>
+            <button id="btn-fold-auto" class="btn btn-outline" type="button">▶ 자동 재생</button>
+            <button id="btn-fold-next" class="btn btn-primary" type="button">다음 단계 ▶</button>
+          </div>
+        </div>
+
+        <aside class="card folding-steps-card">
+          <div class="panel-header">
+            <h2>접기 순서 &amp; 물리 포인트</h2>
+          </div>
+          <div class="current-step-detail" id="current-step-detail">
+            <h3 id="step-title">1. 정사각형 색종이 준비</h3>
+            <p id="step-desc">정사각형 색종이를 준비합니다. 뒤집었을 때 겉면이 될 색상이 바닥을 향하도록 놓으세요.</p>
+            <div class="physics-callout" id="step-tip">
+              <strong>🔬 과학 포인트:</strong> 종이의 결(섬유 방향)에 따라 접었을 때의 탄성 복원력이 달라집니다.
+            </div>
+          </div>
+
+          <ol class="step-list" id="step-list"></ol>
+
+          <button id="btn-go-experiment" class="btn btn-primary btn-full" type="button">
+            이 개구리로 점프 실험하러 가기 🚀
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 탐구 원리 & 미션 ==================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="guide-grid">
+        <article class="card guide-card">
+          <h2>⚡ 왜 종이 개구리가 점프할까?</h2>
+          <p>
+            개구리 뒷부분의 <strong>계단 접기(Z자 주름)</strong>는 물리학에서 말하는 <strong>판 스프링(Leaf Spring)</strong> 역할을 합니다.
+          </p>
+          <ul class="science-list">
+            <li>
+              <strong>1. 탄성 에너지 저장:</strong> 손가락으로 개구리 등을 누르면 Z자 주름이 납작하게 눌리면서 종이 내부에 <em>탄성 퍼텐셜 에너지(E = ½kx²)</em>가 저장됩니다.
+            </li>
+            <li>
+              <strong>2. 운동 에너지 전환:</strong> 손가락을 떼는 순간 눌렸던 종이가 원래 각도로 펴지며 바닥을 밀어내고, 그 반작용으로 개구리가 공중으로 튀어 오릅니다.
+            </li>
+            <li>
+              <strong>3. 회전(토크)과 착지:</strong> 개구리의 무게중심보다 뒤쪽을 누르면 회전 모멘트가 생겨 공중제비를 돕니다. 누르는 위치와 힘에 따라 회전 횟수가 달라집니다!
+            </li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <h2>🏆 도전! 3가지 탐구 미션</h2>
+          <p>점프 물리 실험실 탭에서 조건을 바꿔가며 아래 미션을 직접 검증해 보세요.</p>
+          <div class="mission-list" id="mission-list">
+            <div class="mission-item" data-mission="1">
+              <div class="mission-check">⬜</div>
+              <div>
+                <strong>미션 1: 최장 비거리 기록 세우기 (70 cm 이상)</strong>
+                <p>어떤 종이 재질, 크기, 누르는 힘 조합일 때 가장 멀리 날아갈까요? 무거운 종이와 가벼운 종이의 차이를 비교해 보세요.</p>
+              </div>
+            </div>
+            <div class="mission-item" data-mission="2">
+              <div class="mission-check">⬜</div>
+              <div>
+                <strong>미션 2: 뒤집히지 않고 '네 발 착지' 성공하기</strong>
+                <p>너무 세게 누르면 공중에서 180° 돌아 뒤집힙니다. 정확히 1바퀴(360°) 돌거나 0바퀴로 네 발로 착지하는 황금 비율을 찾아보세요!</p>
+              </div>
+            </div>
+            <div class="mission-item" data-mission="3">
+              <div class="mission-check">⬜</div>
+              <div>
+                <strong>미션 3: 같은 힘에서 크기별 비거리 비교하기</strong>
+                <p>힘(70%)과 재질을 고정하고, 크기만 7.5cm / 15cm / 21cm로 바꿔가며 3번 이상 실험해 보세요.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- 원본 유튜브 쇼츠 영상 모달 -->
+  <div id="video-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content card">
+      <div class="panel-header">
+        <h2 id="modal-title">🐸 원본 영상: 점프 개구리 종이접기</h2>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="video-frame-wrap">
+        <iframe
+          id="yt-iframe"
+          src=""
+          title="점프 개구리 종이접기 (엄마손 종이접기)"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="modal-caption">
+        출처: <a href="https://www.youtube.com/shorts/6PvZecBYhhQ" target="_blank" rel="noopener noreferrer">엄마손 종이접기 - 🐸점프 개구리 종이접기 (YouTube Shorts)</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="folding.js"></script>
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
